@@ -29,8 +29,16 @@ try {
         }
     }
 
-    & az account show --subscription $subscriptionId --output none 2>$null
-    if ($LASTEXITCODE -ne 0) {
+    $hasTargetSubscription = $false
+    try {
+        & az account show --subscription $subscriptionId --output none 2>$null
+        $hasTargetSubscription = ($LASTEXITCODE -eq 0)
+    }
+    catch {
+        $hasTargetSubscription = $false
+    }
+
+    if (-not $hasTargetSubscription) {
         Write-Host "No Azure CLI session for the target subscription; signing in to tenant $tenantId..."
         Invoke-NativeCommand -Name "az" -Arguments @("login", "--tenant", $tenantId)
     }
