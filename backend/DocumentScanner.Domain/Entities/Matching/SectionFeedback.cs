@@ -18,7 +18,7 @@ public sealed class SectionFeedback
                 "Incorrect category name.");
         }
 
-        if(string.IsNullOrWhiteSpace(assessment) || assessment.Length > 100)
+        if(string.IsNullOrWhiteSpace(assessment) || assessment.Length > 1000)
         {
              throw new AiProcessingException(
                 AiErrorReason.InvalidModelResponse,
