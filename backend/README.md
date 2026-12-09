@@ -10,6 +10,12 @@ Jednorazowo, po nadaniu Twojemu kontu roli `Cognitive Services OpenAI User`, uru
 ./scripts/setup-local-ai.sh
 ```
 
+W Windows PowerShell użyj:
+
+```powershell
+.\scripts\setup-local-ai.ps1
+```
+
 Skrypt loguje do Azure CLI, jeśli nie ma aktywnej sesji, wybiera subskrypcję i sprawdza, czy deployment `gpt-5.4-mini` został utworzony przez Terraform i ma stan `Succeeded`. Dopiero wtedy zapisuje lokalne User Secrets. Nie tworzy zasobów ani nie nadaje ról. Ustawienia zostają zapisane na tym komputerze.
 
 ## Uruchomienie lokalne
@@ -33,5 +39,7 @@ Odpowiedź ma postać:
 ```json
 { "reply": "..." }
 ```
+
+Do wdrożenia backendu z Windows PowerShell użyj `.\scripts\deploy-backend.ps1`; skrypt Bash to `./scripts/deploy-backend.sh`.
 
 Gdy endpoint lub deployment nie są skonfigurowane, API zwraca `503`. Uwierzytelnienie odbywa się przez poświadczenia Azure CLI; klucz API nie jest potrzebny.
