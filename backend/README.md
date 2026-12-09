@@ -42,4 +42,16 @@ Odpowiedź ma postać:
 
 Do wdrożenia backendu z Windows PowerShell użyj `.\scripts\deploy-backend.ps1`; skrypt Bash to `./scripts/deploy-backend.sh`.
 
+Na Windowsie testową wiadomość wyślesz przez:
+
+```powershell
+.\scripts\test-local-ai.ps1
+```
+
+Opcjonalnie możesz podać własny tekst:
+
+```powershell
+.\scripts\test-local-ai.ps1 -Message "Napisz krótkie podsumowanie o Azure OpenAI."
+```
+
 Gdy endpoint lub deployment nie są skonfigurowane, API zwraca `503`. Uwierzytelnienie odbywa się przez poświadczenia Azure CLI; klucz API nie jest potrzebny.
