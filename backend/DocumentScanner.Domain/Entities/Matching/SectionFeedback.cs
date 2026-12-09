@@ -1,3 +1,5 @@
+using DocumentScanner.Domain.Exceptions;
+
 namespace DocumentScanner.Domain.Entities.Matching;
 
 public sealed class SectionFeedback

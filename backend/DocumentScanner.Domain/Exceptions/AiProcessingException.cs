@@ -1,3 +1,5 @@
+namespace DocumentScanner.Domain.Exceptions;
+
 public enum AiErrorReason
 {
     InvalidDocument,

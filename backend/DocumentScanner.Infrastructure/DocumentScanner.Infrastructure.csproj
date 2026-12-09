@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.AI.DocumentIntelligence" Version="1.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DocumentScanner.Application\DocumentScanner.Application.csproj" />
     <ProjectReference Include="..\DocumentScanner.Domain\DocumentScanner.Domain.csproj" />
   </ItemGroup>

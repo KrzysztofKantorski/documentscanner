@@ -1,4 +1,6 @@
 using DocumentScanner.Domain.Entities.Matching;
+using DocumentScanner.Domain.Exceptions;
+
 
 namespace DocumentScanner.Domain.Models.Matching;
 
