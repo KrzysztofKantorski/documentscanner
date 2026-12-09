@@ -1,7 +1,19 @@
+using Scalar.AspNetCore;
 using DocumentScanner.Application.Applications;
 using DocumentScanner.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOpenApi();
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
 
 builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(typeof(Submit).Assembly));
