@@ -1,3 +1,7 @@
+using DocumentScanner.Domain.Entities.Matching;
+
+namespace DocumentScanner.Domain.Models.Matching;
+
 public sealed class MatchAnalysisResult{
 
 

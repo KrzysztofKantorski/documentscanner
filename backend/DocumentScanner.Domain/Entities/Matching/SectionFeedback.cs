@@ -1,3 +1,5 @@
+namespace DocumentScanner.Domain.Entities.Matching;
+
 public sealed class SectionFeedback
 {
     public string Category { get; private set; }
