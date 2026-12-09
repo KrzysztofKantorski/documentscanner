@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DocumentScanner.Application\DocumentScanner.Application.csproj" />
+    <ProjectReference Include="..\DocumentScanner.Domain\DocumentScanner.Domain.csproj" />
   </ItemGroup>
 
 </Project>

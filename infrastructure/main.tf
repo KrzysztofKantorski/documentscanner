@@ -43,7 +43,8 @@ resource "azurerm_linux_web_app" "backend" {
 
   app_settings = {
     "DocIntelligence__Endpoint" = azurerm_cognitive_account.doc_intelligence.endpoint
-    "OpenAI__Endpoint"         = azurerm_cognitive_account.openai.endpoint
+    "OpenAI__Endpoint"          = azurerm_cognitive_account.openai.endpoint
+    "OpenAI__DeploymentName"    = azurerm_cognitive_deployment.openai_chat.name
     "AZURE_CLIENT_ID"           = azurerm_user_assigned_identity.backend_identity.client_id
   }
 
@@ -74,6 +75,22 @@ resource "azurerm_cognitive_account" "openai" {
   custom_subdomain_name = "oai-documentscanner-prod"
 }
 
+resource "azurerm_cognitive_deployment" "openai_chat" {
+  name                 = "gpt-5.4-mini"
+  cognitive_account_id = azurerm_cognitive_account.openai.id
+
+  model {
+    format  = "OpenAI"
+    name    = "gpt-5.4-mini"
+    version = "2026-03-17"
+  }
+
+  sku {
+    name     = "GlobalStandard"
+    capacity = 1
+  }
+}
+
 resource "azurerm_role_assignment" "backend_doc_intelligence_user" {
   scope                = azurerm_cognitive_account.doc_intelligence.id
   role_definition_name = "Cognitive Services User"
@@ -92,4 +109,8 @@ output "backend_url" {
 
 output "backend_identity_client_id" {
   value = azurerm_user_assigned_identity.backend_identity.client_id
+}
+
+output "openai_chat_deployment_name" {
+  value = azurerm_cognitive_deployment.openai_chat.name
 }
