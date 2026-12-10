@@ -8,8 +8,12 @@
 
   <ItemGroup>
     <PackageReference Include="Azure.AI.DocumentIntelligence" Version="1.0.0" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Resilience" Version="11.1.0" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
