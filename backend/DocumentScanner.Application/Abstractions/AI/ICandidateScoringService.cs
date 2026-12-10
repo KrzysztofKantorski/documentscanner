@@ -6,7 +6,7 @@ namespace DocumentScanner.Application.Abstractions.AI
     {
 
         // Calculate match score based on job description and extracted text
-        Task<MatchAnalysisResult> EvalueateMatchAsync(
+        Task<MatchAnalysisResult> EvaluateMatchAsync(
             string resumeText,
             string jobDescsription,
             CancellationToken cancellationToken = default

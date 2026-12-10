@@ -8,7 +8,8 @@ using Microsoft.Extensions.Options;
 using OpenAI.Chat;
 using System.ClientModel;
 using System.Text.Json;
-
+using Polly;
+using Polly.Registry;
 
 namespace DocumentScanner.Infrastructure.AI
 {
@@ -26,15 +27,24 @@ namespace DocumentScanner.Infrastructure.AI
         private readonly OpenAIOptions _options;
         private readonly ILogger<OpenAiMatchingService> _logger;
 
+        private readonly ResiliencePipeline _resiliencePipeline;
 
-        public OpenAiMatchingService(ChatClient chatClient, IOptions<OpenAIOptions> options, ILogger<OpenAiMatchingService> logger)
+
+
+        public OpenAiMatchingService(
+            ChatClient chatClient, 
+            IOptions<OpenAIOptions> options, 
+            ILogger<OpenAiMatchingService> logger,
+            ResiliencePipelineProvider<string> pipelineProvider
+            )
         {
             _chatClient = chatClient;
             _options = options.Value;
             _logger = logger;
+            _resiliencePipeline = pipelineProvider.GetPipeline(DependencyInjection.AiResiliencePipelineKey);
         }
 
-        public async Task<MatchAnalysisResult> EvalueateMatchAsync(string resumeText, string jobDescription, CancellationToken cancellationToken = default)
+        public async Task<MatchAnalysisResult> EvaluateMatchAsync(string resumeText, string jobDescription, CancellationToken cancellationToken = default)
         {
 
 
@@ -104,11 +114,12 @@ namespace DocumentScanner.Infrastructure.AI
 
 
                 //Execute prompt
-                ClientResult<ChatCompletion> response = await _chatClient.CompleteChatAsync(
-                    messages,
-                    completionOptions,
-                    cancellationToken
-                );
+                ClientResult<ChatCompletion> response = await _resiliencePipeline.ExecuteAsync(
+                    async ct => await _chatClient.CompleteChatAsync(
+                         messages,
+                         completionOptions,
+                         ct),
+                    cancellationToken);
 
 
                 //Get output

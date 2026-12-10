@@ -64,7 +64,7 @@ namespace DocumentScanner.Application.Applications.Matching
 
 
                 //CV evaluation
-                MatchAnalysisResult analysisResult = await _candidateScoringService.EvalueateMatchAsync(
+                MatchAnalysisResult analysisResult = await _candidateScoringService.EvaluateMatchAsync(
                     extractedDocument.RawText, request.JobDescription, cancellationToken);
 
                 _logger.LogInformation(

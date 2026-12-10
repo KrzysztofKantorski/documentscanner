@@ -26,7 +26,7 @@ public sealed class MatchAnalysisResult{
                 $"MatchScore must be between 0 and 100. Received: {matchScore}.");
         }
 
-        if (string.IsNullOrWhiteSpace(summary) || summary.Length > 100)
+        if (string.IsNullOrWhiteSpace(summary))
         {
             throw new AiProcessingException(AiErrorReason.InvalidModelResponse,
                 $"Incorrect summary content. Recieved: {summary}");

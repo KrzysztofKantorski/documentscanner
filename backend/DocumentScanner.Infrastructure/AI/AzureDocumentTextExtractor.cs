@@ -5,7 +5,8 @@ using DocumentScanner.Infrastructure.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using DocumentScanner.Domain.Exceptions;
-
+using Polly;
+using Polly.Registry;
 
 
 
@@ -19,15 +20,20 @@ namespace DocumentScanner.Infrastructure.AI
         private readonly DocumentIntelligenceOptions _options;
         private readonly ILogger<AzureDocumentTextExtractor> _logger;
 
+        private readonly ResiliencePipeline _resiliencePipeline;
+
 
         public AzureDocumentTextExtractor(
             DocumentIntelligenceClient client, 
             IOptions<DocumentIntelligenceOptions> options,
-            ILogger<AzureDocumentTextExtractor> logger)
+            ILogger<AzureDocumentTextExtractor> logger,
+            ResiliencePipelineProvider<string> pipelineProvider
+            )
         {
             _client = client;
             _options = options.Value;
             _logger = logger;
+            _resiliencePipeline = pipelineProvider.GetPipeline(DependencyInjection.AiResiliencePipelineKey);
         }
 
 
@@ -95,11 +101,12 @@ namespace DocumentScanner.Infrastructure.AI
 
 
                 //Document Intelligence text extraction
-                Operation<AnalyzeResult> operation = await _client.AnalyzeDocumentAsync(
-                    WaitUntil.Completed,
-                    analyzeOptions,
-                    cancellationToken: cancellationToken
-                );
+                Operation<AnalyzeResult> operation = await _resiliencePipeline.ExecuteAsync(
+                    async ct => await _client.AnalyzeDocumentAsync(
+                         WaitUntil.Completed,
+                         analyzeOptions,
+                         cancellationToken: ct),
+                    cancellationToken);
 
 
                 //Get extracted text
