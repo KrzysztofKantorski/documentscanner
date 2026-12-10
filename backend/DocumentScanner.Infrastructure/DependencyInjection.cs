@@ -31,8 +31,8 @@ namespace DocumentScanner.Infrastructure
             //Check if config fields are provided
             services.AddOptions<DocumentIntelligenceOptions>()
                  .Bind(configuration.GetSection(DocumentIntelligenceOptions.SectionName))
-                 .ValidateDataAnnotations()
-                 .ValidateOnStart();
+                 .ValidateDataAnnotations();
+                 //.ValidateOnStart();
 
             services.AddOptions<OpenAIOptions>()
                 .Bind(configuration.GetSection(OpenAIOptions.SectionName))

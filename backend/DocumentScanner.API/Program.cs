@@ -1,5 +1,8 @@
+using Azure.Core;
 using Azure.Identity;
+using DocumentScanner.Application.Abstractions.AI;
 using DocumentScanner.Application.Applications;
+using DocumentScanner.Domain.Exceptions;
 using DocumentScanner.Infrastructure;
 using OpenAI;
 using OpenAI.Chat;
@@ -104,6 +107,52 @@ if (app.Environment.IsDevelopment())
         return Results.Ok(new ChatResponse(reply));
     })
     .WithName("ChatWithAzureOpenAI");
+
+
+
+
+
+
+
+
+
+
+    //Only for lcoal tests / presentation of MODULE 2
+    //Does not require PDF, only cv content and job application is sent
+    //Just to show OpenAI works with extraction service
+    app.MapPost("/api/dev/evaluate-text", async (
+    DevEvaluateTextRequest request,
+    ICandidateScoringService scoringService,
+    CancellationToken cancellationToken) =>
+    {
+        try
+        {
+            //Call CV evaluation service
+            var result = await scoringService.EvaluateMatchAsync(
+                request.ResumeText,
+                request.JobDescription,
+                cancellationToken
+            );
+
+            return Results.Ok(result);
+        }
+
+        catch (AiProcessingException ex)
+        {
+            var statusCode = ex.Reason switch
+            {
+                AiErrorReason.InvalidDocument or AiErrorReason.EmptyDocumentContent => StatusCodes.Status400BadRequest,
+                AiErrorReason.RateLimitExceeded => StatusCodes.Status429TooManyRequests,
+                AiErrorReason.InvalidModelResponse => StatusCodes.Status502BadGateway,
+                _ => StatusCodes.Status503ServiceUnavailable
+            };
+
+            return Results.Problem(
+                title: ex.Reason.ToString(),
+                detail: ex.Message,
+                statusCode: statusCode);
+        }
+    }).WithName("DevEvaluateResumeText");
 }
 
 app.UseCors("Frontend");
@@ -111,5 +160,5 @@ app.MapControllers();
 app.Run();
 
 public sealed record ChatRequest(string Message);
-
+public sealed record DevEvaluateTextRequest(string ResumeText, string JobDescription);
 public sealed record ChatResponse(string Reply);
