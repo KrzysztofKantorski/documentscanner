@@ -1,4 +1,6 @@
+using Azure;
 using Azure.Identity;
+using Azure.AI.DocumentIntelligence;
 using DocumentScanner.Application.Applications;
 using DocumentScanner.Infrastructure;
 using OpenAI;
@@ -102,6 +104,47 @@ if (app.Environment.IsDevelopment())
         return Results.Ok(new ChatResponse(reply));
     })
     .WithName("ChatWithAzureOpenAI");
+
+    var docIntelligenceEndpoint = builder.Configuration["DocIntelligence:Endpoint"];
+    DocumentIntelligenceClient? documentIntelligenceClient = null;
+
+    if (Uri.TryCreate(docIntelligenceEndpoint, UriKind.Absolute, out var docIntelligenceUri))
+    {
+        documentIntelligenceClient = new DocumentIntelligenceClient(
+            docIntelligenceUri,
+            new DefaultAzureCredential());
+    }
+
+    app.MapPost("/api/document-intelligence", async (
+        IFormFile? file,
+        CancellationToken cancellationToken) =>
+    {
+        if (file is null || file.Length == 0)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["file"] = ["Dołącz plik do analizy."]
+            });
+        }
+
+        if (documentIntelligenceClient is null)
+        {
+            return Results.Problem(
+                "Ustaw DocIntelligence:Endpoint w lokalnej konfiguracji.",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
+        await using var stream = file.OpenReadStream();
+        var operation = await documentIntelligenceClient.AnalyzeDocumentAsync(
+            WaitUntil.Completed,
+            "prebuilt-read",
+            BinaryData.FromStream(stream),
+            cancellationToken: cancellationToken);
+
+        return Results.Ok(new DocumentAnalysisResponse(operation.Value.Content));
+    })
+    .WithName("AnalyzeWithAzureDocumentIntelligence")
+    .DisableAntiforgery();
 }
 
 app.UseCors("Frontend");
@@ -111,3 +154,5 @@ app.Run();
 public sealed record ChatRequest(string Message);
 
 public sealed record ChatResponse(string Reply);
+
+public sealed record DocumentAnalysisResponse(string Content);
