@@ -6,6 +6,7 @@ $resourceGroup = "rg-documentscanner-prod"
 $openAiName = "oai-documentscanner-prod"
 $endpoint = "https://oai-documentscanner-prod.openai.azure.com/"
 $deploymentName = "gpt-5.4-mini"
+$docIntelligenceName = "cog-documentscanner-prod"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $projectFile = Join-Path $repoRoot "backend/DocumentScanner.API/DocumentScanner.API.csproj"
@@ -69,14 +70,30 @@ try {
         throw "Deployment '$deploymentName' is not ready (state: $deploymentState). Wait for provisioning to complete, then try again."
     }
 
+    $docIntelligenceEndpoint = & az cognitiveservices account show `
+        --name $docIntelligenceName `
+        --resource-group $resourceGroup `
+        --subscription $subscriptionId `
+        --query properties.endpoint `
+        --output tsv
+    if ($LASTEXITCODE -ne 0) {
+        throw "Document Intelligence account '$docIntelligenceName' was not found or cannot be read. Create it with Terraform, then run this script again."
+    }
+    if ([string]::IsNullOrWhiteSpace($docIntelligenceEndpoint)) {
+        throw "Document Intelligence account '$docIntelligenceName' has no endpoint."
+    }
+
     Invoke-NativeCommand -Name "dotnet" -Arguments @(
         "user-secrets", "set", "OpenAI:Endpoint", $endpoint, "--project", $projectFile
     )
     Invoke-NativeCommand -Name "dotnet" -Arguments @(
         "user-secrets", "set", "OpenAI:DeploymentName", $deploymentName, "--project", $projectFile
     )
+    Invoke-NativeCommand -Name "dotnet" -Arguments @(
+        "user-secrets", "set", "DocIntelligence:Endpoint", $docIntelligenceEndpoint.Trim(), "--project", $projectFile
+    )
 
-    Write-Host "Local Azure OpenAI settings are configured."
+    Write-Host "Local Azure AI settings are configured."
     Write-Host "Start the API with:"
     Write-Host "dotnet run --project `"$projectFile`" --launch-profile http"
 }

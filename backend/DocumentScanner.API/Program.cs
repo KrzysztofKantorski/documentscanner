@@ -1,8 +1,7 @@
-using Azure.Core;
+using Azure;
 using Azure.Identity;
-using DocumentScanner.Application.Abstractions.AI;
+using Azure.AI.DocumentIntelligence;
 using DocumentScanner.Application.Applications;
-using DocumentScanner.Domain.Exceptions;
 using DocumentScanner.Infrastructure;
 using OpenAI;
 using OpenAI.Chat;
@@ -27,8 +26,6 @@ builder.Services.AddCors(options =>
               .WithMethods("POST", "OPTIONS");
     });
 });
-
-builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
@@ -108,51 +105,46 @@ if (app.Environment.IsDevelopment())
     })
     .WithName("ChatWithAzureOpenAI");
 
+    var docIntelligenceEndpoint = builder.Configuration["DocIntelligence:Endpoint"];
+    DocumentIntelligenceClient? documentIntelligenceClient = null;
 
-
-
-
-
-
-
-
-
-    //Only for lcoal tests / presentation of MODULE 2
-    //Does not require PDF, only cv content and job application is sent
-    //Just to show OpenAI works with extraction service
-    app.MapPost("/api/dev/evaluate-text", async (
-    DevEvaluateTextRequest request,
-    ICandidateScoringService scoringService,
-    CancellationToken cancellationToken) =>
+    if (Uri.TryCreate(docIntelligenceEndpoint, UriKind.Absolute, out var docIntelligenceUri))
     {
-        try
-        {
-            //Call CV evaluation service
-            var result = await scoringService.EvaluateMatchAsync(
-                request.ResumeText,
-                request.JobDescription,
-                cancellationToken
-            );
+        documentIntelligenceClient = new DocumentIntelligenceClient(
+            docIntelligenceUri,
+            new DefaultAzureCredential());
+    }
 
-            return Results.Ok(result);
-        }
-
-        catch (AiProcessingException ex)
+    app.MapPost("/api/document-intelligence", async (
+        IFormFile? file,
+        CancellationToken cancellationToken) =>
+    {
+        if (file is null || file.Length == 0)
         {
-            var statusCode = ex.Reason switch
+            return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                AiErrorReason.InvalidDocument or AiErrorReason.EmptyDocumentContent => StatusCodes.Status400BadRequest,
-                AiErrorReason.RateLimitExceeded => StatusCodes.Status429TooManyRequests,
-                AiErrorReason.InvalidModelResponse => StatusCodes.Status502BadGateway,
-                _ => StatusCodes.Status503ServiceUnavailable
-            };
-
-            return Results.Problem(
-                title: ex.Reason.ToString(),
-                detail: ex.Message,
-                statusCode: statusCode);
+                ["file"] = ["Dołącz plik do analizy."]
+            });
         }
-    }).WithName("DevEvaluateResumeText");
+
+        if (documentIntelligenceClient is null)
+        {
+            return Results.Problem(
+                "Ustaw DocIntelligence:Endpoint w lokalnej konfiguracji.",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
+        await using var stream = file.OpenReadStream();
+        var operation = await documentIntelligenceClient.AnalyzeDocumentAsync(
+            WaitUntil.Completed,
+            "prebuilt-read",
+            BinaryData.FromStream(stream),
+            cancellationToken: cancellationToken);
+
+        return Results.Ok(new DocumentAnalysisResponse(operation.Value.Content));
+    })
+    .WithName("AnalyzeWithAzureDocumentIntelligence")
+    .DisableAntiforgery();
 }
 
 app.UseCors("Frontend");
@@ -160,5 +152,7 @@ app.MapControllers();
 app.Run();
 
 public sealed record ChatRequest(string Message);
-public sealed record DevEvaluateTextRequest(string ResumeText, string JobDescription);
+
 public sealed record ChatResponse(string Reply);
+
+public sealed record DocumentAnalysisResponse(string Content);

@@ -1,10 +1,10 @@
-# Backend — lokalny test Azure OpenAI
+# Backend — lokalny test Azure AI
 
-Lokalny endpoint testowy `POST /api/chat` wysyła pojedynczą wiadomość do Azure OpenAI przez v1 API i zwraca odpowiedź. Używa Microsoft Entra ID z zakresem `https://ai.azure.com/.default`. Jest dostępny tylko w środowisku `Development`; nie przechowuje historii rozmowy ani nie przyjmuje CV.
+Lokalne endpointy testowe są dostępne tylko w środowisku `Development`. `POST /api/chat` wysyła pojedynczą wiadomość do Azure OpenAI przez v1 API. `POST /api/document-intelligence` przyjmuje plik w polu formularza `file`, analizuje go modelem `prebuilt-read` i zwraca odczytany tekst.
 
 ## Konfiguracja lokalna
 
-Jednorazowo, po nadaniu Twojemu kontu roli `Cognitive Services OpenAI User`, uruchom z katalogu repozytorium:
+Jednorazowo, po nadaniu Twojemu kontu ról `Cognitive Services OpenAI User` i `Cognitive Services User`, uruchom z katalogu repozytorium:
 
 ```sh
 ./scripts/setup-local-ai.sh
@@ -16,7 +16,7 @@ W Windows PowerShell użyj:
 .\scripts\setup-local-ai.ps1
 ```
 
-Skrypt loguje do Azure CLI, jeśli nie ma aktywnej sesji, wybiera subskrypcję i sprawdza, czy deployment `gpt-5.4-mini` został utworzony przez Terraform i ma stan `Succeeded`. Dopiero wtedy zapisuje lokalne User Secrets. Nie tworzy zasobów ani nie nadaje ról. Ustawienia zostają zapisane na tym komputerze.
+Skrypt loguje do Azure CLI, jeśli nie ma aktywnej sesji, wybiera subskrypcję, sprawdza deployment OpenAI i pobiera endpoint Document Intelligence. Dopiero wtedy zapisuje lokalne User Secrets. Nie tworzy zasobów ani nie nadaje ról. Ustawienia zostają zapisane na tym komputerze.
 
 ## Uruchomienie lokalne
 
@@ -39,6 +39,20 @@ Odpowiedź ma postać:
 ```json
 { "reply": "..." }
 ```
+
+Żeby lokalnie sprawdzić Document Intelligence, wyślij plik:
+
+```sh
+./scripts/test-local-document-intelligence.sh ./cv.pdf
+```
+
+W Windows PowerShell:
+
+```powershell
+.\scripts\test-local-document-intelligence.ps1 .\cv.pdf
+```
+
+Skrypty wypisują odpowiedź `{ "content": "..." }`. Analiza używa poświadczeń Azure CLI; konto musi mieć rolę `Cognitive Services User` dla zasobu Document Intelligence. Klucz API nie jest potrzebny.
 
 Do wdrożenia backendu z Windows PowerShell użyj `.\scripts\deploy-backend.ps1`; skrypt Bash to `./scripts/deploy-backend.sh`.
 
