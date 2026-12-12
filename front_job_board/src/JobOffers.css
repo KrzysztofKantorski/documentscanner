@@ -1,0 +1,255 @@
+/* ---------- Panel ---------- */
+.dj {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.dj-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-muted);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.dj-logo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-primary);
+}
+.dj-logo a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dj-body {
+  padding: var(--space-4);
+}
+
+.dj-heading {
+  margin-block-end: var(--space-3);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* ---------- Filtry ---------- */
+.dj-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.dj-select {
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.85rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+}
+.dj-select:hover {
+  border-color: var(--color-primary);
+}
+.dj-select[data-active="true"] {
+  color: var(--color-primary);
+  font-weight: 600;
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+}
+
+/* ---------- Lista i karty ---------- */
+.dj-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dj-card {
+  display: block;
+  inline-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  text-align: start;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+}
+.dj-card:hover {
+  border-color: var(--color-border-strong);
+}
+.dj-card[aria-pressed="true"] {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+}
+
+.dj-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.dj-title {
+  font-weight: 700;
+}
+.dj-salary {
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+.dj-stack {
+  margin-block-start: var(--space-1);
+  font-size: 0.88rem;
+}
+.dj-stack b {
+  font-weight: 600;
+}
+.dj-meta {
+  margin-block-start: var(--space-1);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Stany ---------- */
+.dj-status {
+  padding-block: var(--space-3);
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+.dj-status--error {
+  color: var(--color-danger);
+}
+
+.dj-empty {
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.dj-reset {
+  padding: 0;
+  color: var(--color-primary);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+.dj-reset:hover {
+  color: var(--color-primary-hover);
+}
+
+/* ---------- Układ dwóch paneli ---------- */
+.dj-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+  max-inline-size: 1100px;
+  margin-inline: auto;
+}
+
+/* ---------- Panel analizy CV ---------- */
+.dj-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block-end: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  background: var(--color-primary-tint);
+  border: 1px dashed var(--color-primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out);
+}
+.dj-drop strong {
+  color: var(--color-text);
+}
+.dj-drop:hover {
+  background: var(--color-surface-muted);
+}
+.dj-drop:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.dj-drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dj-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.92rem;
+}
+.dj-summary div {
+  display: flex;
+  gap: var(--space-2);
+}
+.dj-summary dt {
+  font-weight: 600;
+}
+.dj-summary dd {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.dj-summary .dj-score {
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+/* Znaczniki technologii: przydadzą się w wyniku analizy (Matched / Missing). */
+.dj-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.dj-tag {
+  padding: 0 var(--space-2);
+  font-size: 0.82rem;
+  border-radius: var(--radius-sm);
+}
+.dj-tag--ok {
+  color: var(--color-success);
+  background: var(--color-success-tint);
+}
+.dj-tag--missing {
+  color: var(--color-danger);
+  background: var(--color-danger-tint);
+}
+
+/* ---------- Węższe ekrany ---------- */
+@media (max-width: 800px) {
+  .dj-board {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .dj-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
