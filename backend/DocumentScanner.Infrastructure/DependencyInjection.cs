@@ -31,8 +31,8 @@ namespace DocumentScanner.Infrastructure
             //Check if config fields are provided
             services.AddOptions<DocumentIntelligenceOptions>()
                  .Bind(configuration.GetSection(DocumentIntelligenceOptions.SectionName))
-                 .ValidateDataAnnotations();
-                 //.ValidateOnStart();
+                 .ValidateDataAnnotations()
+                 .ValidateOnStart();
 
             services.AddOptions<OpenAIOptions>()
                 .Bind(configuration.GetSection(OpenAIOptions.SectionName))
@@ -53,6 +53,12 @@ namespace DocumentScanner.Infrastructure
                 var options = sp.GetRequiredService<IOptions<DocumentIntelligenceOptions>>().Value;
                 var credential = sp.GetRequiredService<TokenCredential>();
 
+
+                var clientOptions = new DocumentIntelligenceClientOptions
+                {
+                    Retry = { MaxRetries = 0 }
+                };
+
                 return new DocumentIntelligenceClient(new Uri(options.Endpoint), credential);
             });
 
@@ -70,6 +76,12 @@ namespace DocumentScanner.Infrastructure
                     credential,
                     "https://ai.azure.com/.default"
                 );
+
+                var clientOptions = new OpenAIClientOptions
+                {
+                    Endpoint = clientEndpoint,
+                    RetryPolicy = new ClientRetryPolicy(maxRetries: 0)
+                };
 
 #pragma warning disable OPENAI001
                 return new ChatClient(

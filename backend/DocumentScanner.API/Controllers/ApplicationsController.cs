@@ -1,8 +1,10 @@
 ﻿using DocumentScanner.API.Dtos;
-using DocumentScanner.Domain.Entities;
 using DocumentScanner.Application.Applications;
-using Microsoft.AspNetCore.Mvc;
+using DocumentScanner.Application.Applications.Matching;
+using DocumentScanner.Domain.Entities;
+using DocumentScanner.Domain.Exceptions;
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DocumentScanner.API.Controllers
 {
@@ -47,6 +49,73 @@ namespace DocumentScanner.API.Controllers
             return Created(
                 $"/api/applications/{result.ApplicationId}",
                 new SubmitApplicationResponseDto(result.ApplicationId));
+        }
+
+
+
+
+        //Simple ai integration test - analyze and evaluate cv.
+        [HttpPost("evaluate")]
+        public async Task<ActionResult<EvaluateCvResponseDto>> EvaluateCV(
+            [FromForm] EvaluateCVRequestDto dto,
+            CancellationToken cancellationToken
+            )
+        {
+            if(dto.Cv is null || dto.Cv.Length == 0)
+            {
+                ModelState.AddModelError("cv", "Incorrect file.");
+                return ValidationProblem(ModelState);
+            }
+
+            if(dto.JobDescription is null || dto.JobDescription.Length == 0)
+            {
+                ModelState.AddModelError("jobDescription", "Incorrect job description.");
+                return ValidationProblem(ModelState);
+            }
+
+            await using var cvStream = dto.Cv.OpenReadStream();
+
+            var command = new AnalyzeResumeMatch.Command
+            {
+                CvContent = cvStream,
+                CvFileName = dto.Cv.FileName,
+                JobDescription = dto.JobDescription
+            };
+
+            try
+            {
+                //Call handler
+                var result = await _sender.Send(command, cancellationToken);
+
+                //Map response to dto
+                var response = new EvaluateCvResponseDto {
+
+                    MatchScore = result.MatchScore,
+                    Summary = result.Summary,
+                    MatchedSkills = result.MatchedSkills,
+                    MissingSkills = result.MissingSkills,
+                    DetailedFeedback = result.DetailedFeedback
+                        .Select(f => new SectionFeedbackResponseDto(
+                            f.Category, f.Assessment, f.IsPositive)
+                        ).ToList()
+                };
+
+                return Ok(response);
+            }
+            catch (AiProcessingException ex) {
+                var statusCode = ex.Reason switch
+                {
+                    AiErrorReason.InvalidDocument or AiErrorReason.EmptyDocumentContent => StatusCodes.Status400BadRequest,
+                    AiErrorReason.RateLimitExceeded => StatusCodes.Status429TooManyRequests,
+                    AiErrorReason.InvalidModelResponse => StatusCodes.Status502BadGateway,
+                    _ => StatusCodes.Status503ServiceUnavailable
+                };
+
+                return Problem(
+                    title: ex.Reason.ToString(),
+                    detail: ex.Message,
+                    statusCode: statusCode);
+            }
         }
     }
 }

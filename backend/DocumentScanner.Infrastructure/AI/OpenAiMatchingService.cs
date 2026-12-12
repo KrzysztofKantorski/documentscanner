@@ -76,6 +76,7 @@ namespace DocumentScanner.Infrastructure.AI
             var completionOptions = new ChatCompletionOptions
             {
                 Temperature = _options.Temperature,
+                MaxOutputTokenCount = 1200,
                 ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat(
                 jsonSchemaFormatName: CandidateScoringSchema.SchemaName,
                 jsonSchema: CandidateScoringSchema.JsonSchema,
