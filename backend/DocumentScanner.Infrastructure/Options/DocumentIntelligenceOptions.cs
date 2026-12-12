@@ -4,7 +4,7 @@ namespace DocumentScanner.Infrastructure.Options
 {
     public sealed class DocumentIntelligenceOptions
     {
-        public const string SectionName = "DocumentIntelligence";
+        public const string SectionName = "DocIntelligence";
 
         [Required, Url]
         public required string Endpoint { get; init; }
