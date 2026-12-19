@@ -4,11 +4,26 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <UserSecretsId>7459070a-60e1-49a1-b1b4-ce1475b7bc2a</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.AI.DocumentIntelligence" Version="1.0.0" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Resilience" Version="11.1.0" />
+    <PackageReference Include="OpenAI" Version="2.15.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.1" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\DocumentScanner.Application\DocumentScanner.Application.csproj" />
     <ProjectReference Include="..\DocumentScanner.Domain\DocumentScanner.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+	  <InternalsVisibleTo Include="Backend_UnitTests" />
+  </ItemGroup>
+	
 </Project>

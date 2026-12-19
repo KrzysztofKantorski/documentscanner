@@ -27,6 +27,11 @@ builder.Services.AddCors(options =>
     });
 });
 
+
+//Infrastructure DI
+builder.Services.AddInfrastructure(builder.Configuration);
+
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -156,3 +161,4 @@ public sealed record ChatRequest(string Message);
 public sealed record ChatResponse(string Reply);
 
 public sealed record DocumentAnalysisResponse(string Content);
+

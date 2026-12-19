@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Backend_UnitTests/Backend_UnitTests.csproj" Id="9ea0a3e6-efb9-4ba8-853b-f79cb6163bf0" />
   <Project Path="DocumentScanner.API/DocumentScanner.API.csproj" />
   <Project Path="DocumentScanner.Application/DocumentScanner.Application.csproj" />
   <Project Path="DocumentScanner.Domain/DocumentScanner.Domain.csproj" />
