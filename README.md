@@ -1,0 +1,20 @@
+# Document Scanner
+
+## Local PostgreSQL
+
+You need Docker Desktop with Docker Compose.
+
+1. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell, or `cp .env.example .env` in Bash).
+2. Replace `POSTGRES_PASSWORD` in `.env` with a local password. Do not commit `.env`.
+3. Start PostgreSQL with `docker compose up -d`.
+4. Check startup with `docker compose ps` or `docker compose exec db pg_isready -U documentscanner`.
+
+The database is available to an API running on your host at `localhost:5432`:
+
+```text
+Host=localhost;Port=5432;Database=documentscanner;Username=documentscanner;Password=<POSTGRES_PASSWORD>
+```
+
+A service running in the same Compose project should use `Host=db` instead of `Host=localhost`.
+
+Stop the container with `docker compose down`. The `pgdata` volume keeps the database between restarts. `docker compose down -v` also deletes that data.
