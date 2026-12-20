@@ -11,5 +11,6 @@ public class JobApplication
     public required bool ConsentAccepted { get; init; }
     public required string CvFileName { get; init; }
     public required long CvFileSize { get; init; }
+    public required string CvStoragePath { get; init; }
     public DateTimeOffset CreatedAtUtc { get; init; } = DateTimeOffset.UtcNow;
 }

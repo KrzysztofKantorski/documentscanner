@@ -4,6 +4,7 @@ using Azure.AI.DocumentIntelligence;
 using DocumentScanner.Application.Applications;
 using DocumentScanner.Application.Behaviors;
 using DocumentScanner.Infrastructure;
+using DocumentScanner.Infrastructure.Persistence;
 using FluentValidation;
 using OpenAI;
 using OpenAI.Chat;
@@ -20,7 +21,6 @@ builder.Services.AddMediatR(cfg =>
 });
 builder.Services.AddValidatorsFromAssembly(typeof(Submit).Assembly);
 builder.Services.AddSingleton<IIdempotencyStore, InMemoryIdempotencyStore>();
-builder.Services.AddScoped<IApplicationRepository, ConsoleApplicationRepository>();
 builder.Services.AddControllers();
 
 builder.Services.AddCors(options =>
@@ -39,6 +39,12 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 
 var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.EnsureCreatedAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {
