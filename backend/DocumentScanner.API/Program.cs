@@ -2,7 +2,9 @@ using Azure;
 using Azure.Identity;
 using Azure.AI.DocumentIntelligence;
 using DocumentScanner.Application.Applications;
+using DocumentScanner.Application.Behaviors;
 using DocumentScanner.Infrastructure;
+using FluentValidation;
 using OpenAI;
 using OpenAI.Chat;
 using Scalar.AspNetCore;
@@ -12,7 +14,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddMediatR(cfg =>
-    cfg.RegisterServicesFromAssembly(typeof(Submit).Assembly));
+{
+    cfg.RegisterServicesFromAssembly(typeof(Submit).Assembly);
+    cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+});
+builder.Services.AddValidatorsFromAssembly(typeof(Submit).Assembly);
 builder.Services.AddSingleton<IIdempotencyStore, InMemoryIdempotencyStore>();
 builder.Services.AddScoped<IApplicationRepository, ConsoleApplicationRepository>();
 builder.Services.AddControllers();

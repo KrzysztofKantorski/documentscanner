@@ -3,6 +3,7 @@ using DocumentScanner.Application.Applications;
 using DocumentScanner.Application.Applications.Matching;
 using DocumentScanner.Domain.Entities;
 using DocumentScanner.Domain.Exceptions;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,13 +23,7 @@ namespace DocumentScanner.API.Controllers
             [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
             CancellationToken cancellationToken)
         {
-            if (dto.Cv is null || dto.Cv.Length == 0)
-            {
-                ModelState.AddModelError("cv", "Dołącz plik CV w formacie PDF.");
-                return ValidationProblem(ModelState);
-            }
-
-            await using var cvStream = dto.Cv.OpenReadStream();
+            await using var cvStream = dto.Cv?.OpenReadStream() ?? Stream.Null;
 
             var command = new Submit.Command
             {
@@ -38,13 +33,26 @@ namespace DocumentScanner.API.Controllers
                 Phone = dto.Phone,
                 ProfileUrl = dto.ProfileUrl,
                 Consent = dto.Consent,
-                CvFileName = dto.Cv.FileName,
-                CvFileSize = dto.Cv.Length,
+                CvFileName = dto.Cv?.FileName ?? string.Empty,
+                CvFileSize = dto.Cv?.Length ?? 0,
                 CvContent = cvStream,
                 IdempotencyKey = idempotencyKey
             };
 
-            var result = await _sender.Send(command, cancellationToken);
+            Submit.Result result;
+            try
+            {
+                result = await _sender.Send(command, cancellationToken);
+            }
+            catch (ValidationException exception)
+            {
+                foreach (var failure in exception.Errors)
+                {
+                    ModelState.AddModelError(failure.PropertyName, failure.ErrorMessage);
+                }
+
+                return ValidationProblem(ModelState);
+            }
 
             return Created(
                 $"/api/applications/{result.ApplicationId}",
