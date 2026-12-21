@@ -25,16 +25,13 @@ namespace DocumentScanner.Application.Applications
         public class Handler : IRequestHandler<Command, Result>
         {
             private readonly IApplicationRepository _repository;
-            private readonly IIdempotencyStore _idempotencyStore;
             private readonly ICvFileStorage _cvFileStorage;
 
             public Handler(
                 IApplicationRepository repository,
-                IIdempotencyStore idempotencyStore,
                 ICvFileStorage cvFileStorage)
             {
                 _repository = repository;
-                _idempotencyStore = idempotencyStore;
                 _cvFileStorage = cvFileStorage;
             }
 
@@ -42,13 +39,13 @@ namespace DocumentScanner.Application.Applications
             {
                 if (!string.IsNullOrWhiteSpace(request.IdempotencyKey))
                 {
-                    var existingId = await _idempotencyStore.GetApplicationIdAsync(
+                    var existingId = await _repository.FindApplicationIdByIdempotencyKeyAsync(
                         request.IdempotencyKey,
                         cancellationToken);
 
                     if (existingId is not null)
                     {
-                        return new Result(existingId);
+                        return new Result(existingId.Value.ToString("N"));
                     }
                 }
 
@@ -72,19 +69,17 @@ namespace DocumentScanner.Application.Applications
                     CvStoragePath = cvStoragePath
                 };
 
-                await _repository.SaveAsync(application, cancellationToken);
+                var savedApplicationId = await _repository.SaveAsync(
+                    application,
+                    request.IdempotencyKey,
+                    cancellationToken);
 
-                var applicationIdString = application.Id.ToString("N");
-
-                if (!string.IsNullOrWhiteSpace(request.IdempotencyKey))
+                if (savedApplicationId != application.Id)
                 {
-                    await _idempotencyStore.SaveAsync(
-                        request.IdempotencyKey,
-                        applicationIdString,
-                        cancellationToken);
+                    await _cvFileStorage.DeleteAsync(application.Id, CancellationToken.None);
                 }
 
-                return new Result(applicationIdString);
+                return new Result(savedApplicationId.ToString("N"));
             }
         }
     }

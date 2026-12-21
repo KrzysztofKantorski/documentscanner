@@ -29,4 +29,11 @@ public sealed class LocalCvFileStorage(IHostEnvironment environment) : ICvFileSt
         await content.CopyToAsync(file, cancellationToken);
         return fileName;
     }
+
+    public Task DeleteAsync(Guid applicationId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        File.Delete(Path.Combine(_directory, $"{applicationId:N}.pdf"));
+        return Task.CompletedTask;
+    }
 }

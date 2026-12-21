@@ -1,12 +1,16 @@
 ﻿using DocumentScanner.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DocumentScanner.Application.Applications
 {
     public interface IApplicationRepository
     {
-        Task SaveAsync(JobApplication application, CancellationToken cancellationToken);
+        Task<Guid?> FindApplicationIdByIdempotencyKeyAsync(
+            string key,
+            CancellationToken cancellationToken);
+
+        Task<Guid> SaveAsync(
+            JobApplication application,
+            string? idempotencyKey,
+            CancellationToken cancellationToken);
     }
 }
