@@ -1,44 +1,44 @@
 # Document Scanner
 
-## Local PostgreSQL
+## Lokalny PostgreSQL
 
-You need Docker Desktop with Docker Compose.
+Potrzebujesz Docker Desktop z Docker Compose.
 
-1. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell, or `cp .env.example .env` in Bash).
-2. Replace `POSTGRES_PASSWORD` in `.env` with a local password. Do not commit `.env`.
-3. Start PostgreSQL with `docker compose up -d`.
-4. Check startup with `docker compose ps` or `docker compose exec db pg_isready -U documentscanner`.
+1. Skopiuj `.env.example` do `.env` (`Copy-Item .env.example .env` w PowerShellu lub `cp .env.example .env` w Bashu).
+2. Zastąp `POSTGRES_PASSWORD` w pliku `.env` lokalnym hasłem. Nie commituj pliku `.env`.
+3. Uruchom PostgreSQL poleceniem `docker compose up -d`.
+4. Sprawdź poprawność uruchomienia poleceniem `docker compose ps` lub `docker compose exec db pg_isready -U documentscanner`.
 
-The database is available to an API running on your host at `localhost:5432`:
+Baza danych jest dostępna dla API uruchomionego na Twoim hoście pod adresem `localhost:5432`:
 
 ```text
 Host=localhost;Port=5432;Database=documentscanner;Username=documentscanner;Password=<POSTGRES_PASSWORD>
 ```
 
-A service running in the same Compose project should use `Host=db` instead of `Host=localhost`.
+Usługa uruchomiona w tym samym projekcie Compose powinna używać `Host=db` zamiast `Host=localhost`.
 
-Configure the API connection string in User Secrets (replace the password with the value from `.env`):
+Skonfiguruj parametry połączenia API w User Secrets (zastąp hasło wartością z pliku `.env`):
 
 ```powershell
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=documentscanner;Username=documentscanner;Password=replace-with-your-local-password" --project .\backend\DocumentScanner.API\DocumentScanner.API.csproj
 ```
 
-## Database migrations
+## Migracje bazy danych
 
-After PostgreSQL is running and the API connection string is configured, start the API:
+Gdy PostgreSQL działa, a parametry połączenia API są skonfigurowane, uruchom API:
 
 ```powershell
 dotnet run --project .\backend\DocumentScanner.API\DocumentScanner.API.csproj
 ```
 
-On startup, the API applies pending EF Core migrations before serving requests. `InitialCreate` creates the `Applications` and `ApplicationIdempotencyRecords` tables, so no separate database-update command is needed for a fresh database.
+Przy starcie API stosuje oczekujące migracje EF Core, zanim zacznie obsługiwać żądania. Migracja `InitialCreate` tworzy tabele `Applications` i `ApplicationIdempotencyRecords`, więc dla świeżej bazy danych nie jest potrzebne osobne polecenie aktualizacji bazy.
 
-For future schema changes, create a migration in Visual Studio's Package Manager Console and commit the generated files:
+Przy przyszłych zmianach schematu utwórz migrację w Package Manager Console w Visual Studio i zacommituj wygenerowane pliki:
 
 ```powershell
 Add-Migration AddFeatureName -Project DocumentScanner.Infrastructure -StartupProject DocumentScanner.API -Context ApplicationDbContext -OutputDir Persistence\Migrations
 ```
 
-The API applies that migration on its next startup.
+API zastosuje tę migrację przy kolejnym uruchomieniu.
 
-Stop the container with `docker compose down`. The `pgdata` volume keeps the database between restarts. `docker compose down -v` also deletes that data.
+Zatrzymaj kontener poleceniem `docker compose down`. Wolumen `pgdata` zachowuje bazę danych między restartami. Polecenie `docker compose down -v` usuwa również te dane.
