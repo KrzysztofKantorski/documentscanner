@@ -1,10 +1,12 @@
 using DocumentScanner.Domain.Entities;
+using DocumentScanner.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace DocumentScanner.Infrastructure.Persistence;
 
 public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-    : DbContext(options)
+    : IdentityDbContext<AppUser>(options)
 {
     public DbSet<JobApplication> Applications => Set<JobApplication>();
     public DbSet<ApplicationIdempotencyRecord> IdempotencyRecords => Set<ApplicationIdempotencyRecord>();

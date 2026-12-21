@@ -3,8 +3,10 @@ using Azure.AI.DocumentIntelligence;
 using Azure.Core;
 using Azure.Identity;
 using DocumentScanner.Application.Abstractions.AI;
+using DocumentScanner.Application.Authentication;
 using DocumentScanner.Application.Applications;
 using DocumentScanner.Infrastructure.AI;
+using DocumentScanner.Infrastructure.Identity;
 using DocumentScanner.Infrastructure.Options;
 using DocumentScanner.Infrastructure.Persistence;
 using DocumentScanner.Infrastructure.Storage;
@@ -12,6 +14,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OpenAI;
 using OpenAI.Chat;
@@ -157,6 +160,19 @@ namespace DocumentScanner.Infrastructure
 
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseNpgsql(connectionString));
+            services.AddIdentityCore<AppUser>(options =>
+                {
+                    options.User.RequireUniqueEmail = true;
+                    options.SignIn.RequireConfirmedEmail = true;
+                    options.Lockout.AllowedForNewUsers = true;
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                })
+                .AddRoles<IdentityRole>()
+                .AddEntityFrameworkStores<ApplicationDbContext>();
+
+            services.AddScoped<ILoginService, IdentityLoginService>();
+            services.AddScoped<IdentityAdminSeeder>();
             services.AddScoped<IApplicationRepository, PostgresApplicationRepository>();
             services.AddSingleton<ICvFileStorage, LocalCvFileStorage>();
 
