@@ -3,12 +3,16 @@ using Azure.AI.DocumentIntelligence;
 using Azure.Core;
 using Azure.Identity;
 using DocumentScanner.Application.Abstractions.AI;
+using DocumentScanner.Application.Applications;
 using DocumentScanner.Infrastructure.AI;
 using DocumentScanner.Infrastructure.Options;
+using DocumentScanner.Infrastructure.Persistence;
+using DocumentScanner.Infrastructure.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
 using OpenAI;
 using OpenAI.Chat;
 using Polly;
@@ -143,6 +147,18 @@ namespace DocumentScanner.Infrastructure
             //Services
             services.AddScoped<IDocumentTextExtractor, AzureDocumentTextExtractor>();
             services.AddScoped<ICandidateScoringService, OpenAiMatchingService>();
+
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "Connection string 'DefaultConnection' is not configured.");
+            }
+
+            services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseNpgsql(connectionString));
+            services.AddScoped<IApplicationRepository, PostgresApplicationRepository>();
+            services.AddSingleton<ICvFileStorage, LocalCvFileStorage>();
 
             return services;
         }
