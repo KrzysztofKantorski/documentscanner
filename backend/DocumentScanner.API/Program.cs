@@ -1,16 +1,23 @@
 using Azure;
 using Azure.Identity;
 using Azure.AI.DocumentIntelligence;
+using DocumentScanner.API.Auth;
+using DocumentScanner.Application.Authentication;
 using DocumentScanner.Application.Applications;
 using DocumentScanner.Application.Behaviors;
 using DocumentScanner.Infrastructure;
+using DocumentScanner.Infrastructure.Identity;
 using DocumentScanner.Infrastructure.Persistence;
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using OpenAI;
 using OpenAI.Chat;
 using Scalar.AspNetCore;
 using System.ClientModel.Primitives;
+using System.Security.Claims;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,12 +30,45 @@ builder.Services.AddMediatR(cfg =>
 builder.Services.AddValidatorsFromAssembly(typeof(Submit).Assembly);
 builder.Services.AddControllers();
 
+builder.Services
+    .AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+var jwtOptions = builder.Configuration
+    .GetSection(JwtOptions.SectionName)
+    .Get<JwtOptions>() ?? new JwtOptions();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "unique_name",
+            RoleClaimType = "role"
+        };
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
     {
         policy.WithOrigins("http://localhost:5173")
-              .WithHeaders("Idempotency-Key", "Accept", "Content-Type")
+              .WithHeaders("Authorization", "Idempotency-Key", "Accept", "Content-Type")
               .WithMethods("POST", "OPTIONS");
     });
 });
@@ -44,6 +84,8 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await db.Database.MigrateAsync();
+    var identitySeeder = scope.ServiceProvider.GetRequiredService<IdentityAdminSeeder>();
+    await identitySeeder.SeedAsync();
 }
 
 if (app.Environment.IsDevelopment())
@@ -165,6 +207,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("Frontend");
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.Run();
 
